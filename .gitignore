@@ -1,29 +1,30 @@
 # Dependencies
 node_modules/
 
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Deployment platforms
+.vercel/
+.netlify/
+
 # Environment variables
 .env
-.env.local
-
-# Build output
-dist/
-build/
+.env*.local
 
 # Logs
 logs
 *.log
 npm-debug.log*
 
-# IDE specific files
+# IDE & OS files
 .vscode/
 .idea/
-
-# OS generated files
 .DS_Store
 .DS_Store?
 ._*
 .Spotlight-V100
 .Trashes
-
-# Debug logs
-npm-debug.log*

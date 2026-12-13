@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — Kanban Board | Ofentse Batlang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0f1e;--s1:#111827;--s2:#1a2236;--border:rgba(255,255,255,0.07);--blue:#3b82f6;--purple:#8b5cf6;--green:#10b981;--yellow:#f59e0b;--red:#ef4444;--text:#f1f5f9;--muted:#94a3b8;--dim:#475569}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 0%,rgba(59,130,246,.08) 0%,transparent 50%),radial-gradient(ellipse 60% 40% at 80% 100%,rgba(139,92,246,.06) 0%,transparent 50%);pointer-events:none;z-index:0}
+nav{position:sticky;top:0;z-index:100;background:rgba(10,15,30,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:8px;display:flex;align-items:center;justify-content:center}
+.nav-pill{padding:6px 14px;background:var(--s2);border:1px solid var(--border);border-radius:20px;font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.badge{background:var(--blue);color:#fff;border-radius:10px;padding:1px 7px;font-size:.7rem;font-weight:700}
+.nav-back{padding:6px 14px;background:var(--s2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.8rem;text-decoration:none;display:flex;align-items:center;gap:6px;transition:all .2s}
+.nav-back:hover{color:var(--text);border-color:var(--blue)}
+main{position:relative;z-index:1;padding:2rem;max-width:1400px;margin:0 auto}
+.page-header{margin-bottom:1.5rem}
+.page-header h1{font-size:1.9rem;font-weight:800;background:linear-gradient(135deg,var(--text),#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.4rem}
+.page-header p{color:var(--muted);font-size:.9rem}
+.add-form{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;box-shadow:0 0 30px rgba(59,130,246,.12)}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fg.grow{flex:1;min-width:200px}
+input,select{background:var(--s2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 14px;font-size:.9rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+select option{background:var(--s2)}
+.btn-add{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:.9rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;white-space:nowrap}
+.btn-add:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(59,130,246,.4)}
+.stats-bar{display:flex;gap:14px;margin-bottom:1.5rem;flex-wrap:wrap}
+.stat{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:8px 16px;display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.stat .n{font-size:1.1rem;font-weight:700;color:var(--text)}
+.dot{width:8px;height:8px;border-radius:50%}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.col{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:1.2rem;min-height:480px;display:flex;flex-direction:column;transition:box-shadow .2s,border-color .2s}
+.col.over{border-color:var(--blue);box-shadow:0 0 0 2px rgba(59,130,246,.2),0 0 30px rgba(59,130,246,.12)}
+.col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.col-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem}
+.col-badge{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:2px 9px;font-size:.7rem;font-weight:700;color:var(--muted)}
+.tasks{flex:1}
+.card{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;cursor:grab;transition:all .2s;animation:cardIn .3s ease}
+@keyframes cardIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.13);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.card.dragging{opacity:.35;transform:scale(.97)}
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pb{padding:2px 8px;border-radius:10px;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ph{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.pm{background:rgba(245,158,11,.18);color:#fcd34d;border:1px solid rgba(245,158,11,.3)}
+.pl{background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(16,185,129,.3)}
+.cb{padding:2px 8px;border-radius:10px;font-size:.67rem;font-weight:600;background:rgba(139,92,246,.15);color:#c4b5fd;border:1px solid rgba(139,92,246,.2)}
+.del-btn{background:none;border:none;color:var(--dim);cursor:pointer;padding:2px 6px;border-radius:4px;font-size:.75rem;transition:all .15s;opacity:0}
+.card:hover .del-btn{opacity:1}
+.del-btn:hover{color:var(--red);background:rgba(239,68,68,.1)}
+.card-title{font-size:.87rem;font-weight:500;color:var(--text);line-height:1.4}
+.card-date{font-size:.7rem;color:var(--dim);display:flex;align-items:center;gap:4px;margin-top:10px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--dim);font-size:.85rem;padding:2rem 0;text-align:center}
+.empty i{font-size:1.8rem;margin-bottom:4px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:2rem;width:90%;max-width:440px;transform:scale(.95);transition:transform .2s;box-shadow:0 25px 50px rgba(0,0,0,.5)}
+.overlay.open .modal{transform:scale(1)}
+.modal h3{font-size:1.1rem;margin-bottom:1.25rem;font-weight:700}
+.mf{display:flex;flex-direction:column;gap:14px}
+.mf input,.mf select{width:100%}
+.mf label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:6px}
+.ma{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.btn-c{padding:9px 18px;background:var(--s2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.88rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-c:hover{color:var(--text)}
+.btn-s{padding:9px 22px;background:linear-gradient(135deg,var(--blue),var(--purple));border:none;border-radius:8px;color:#fff;font-size:.88rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--s1);border:1px solid var(--border);border-left:3px solid var(--green);border-radius:10px;padding:12px 20px;font-size:.85rem;color:var(--text);z-index:300;transform:translateX(120%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(0)}
+@media(max-width:900px){.board{grid-template-columns:1fr}.add-form{flex-direction:column}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-brand">
+    <div class="logo-icon"><i class="fas fa-tasks" style="color:#fff;font-size:.85rem"></i></div>
+    TaskFlow
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="nav-pill"><i class="fas fa-circle-dot" style="color:var(--green);font-size:.6rem"></i>Tasks: <span class="badge" id="totalCount">0</span></div>
+    <a href="/" class="nav-back"><i class="fas fa-arrow-left"></i> Portfolio</a>
+  </div>
+</nav>
+<main>
+  <div class="page-header">
+    <h1>Task Management Board</h1>
+    <p>Drag &amp; drop tasks between columns · Click "Add Task" to create · Local storage persistence</p>
+  </div>
+  <div class="add-form">
+    <div class="fg grow"><label>Quick Title</label><input type="text" id="quickInput" placeholder="Task name..." maxlength="100"></div>
+    <div class="fg"><label>Priority</label><select id="quickPri"><option value="High">🔴 High</option><option value="Medium" selected>🟡 Medium</option><option value="Low">🟢 Low</option></select></div>
+    <div class="fg"><label>Category</label><select id="quickCat"><option value="Network">Network</option><option value="Dev" selected>Dev</option><option value="Security">Security</option><option value="Admin">Admin</option><option value="Design">Design</option></select></div>
+    <button class="btn-add" onclick="openModal()"><i class="fas fa-plus"></i> Add Task</button>
+  </div>
+  <div class="stats-bar">
+    <div class="stat"><span class="dot" style="background:var(--dim)"></span><span class="n" id="sc0">0</span> To Do</div>
+    <div class="stat"><span class="dot" style="background:var(--blue);box-shadow:0 0 6px var(--blue)"></span><span class="n" id="sc1">0</span> In Progress</div>
+    <div class="stat"><span class="dot" style="background:var(--green);box-shadow:0 0 6px var(--green)"></span><span class="n" id="sc2">0</span> Done</div>
+  </div>
+  <div class="board">
+    <div class="col" id="col-0" ondragover="ev(event)" ondrop="drop(event,'To Do')" ondragleave="lv(event)">
+      <div class="col-head"><div class="col-title"><span class="dot" style="background:var(--dim)"></span>To Do</div><span class="col-badge" id="b0">0</span></div>
+      <div class="tasks" id="l0"></div>
+    </div>
+    <div class="col" id="col-1" ondragover="ev(event)" ondrop="drop(event,'In Progress')" ondragleave="lv(event)">
+      <div class="col-head"><div class="col-title"><span class="dot" style="background:var(--blue);box-shadow:0 0 6px var(--blue)"></span>In Progress</div><span class="col-badge" id="b1">0</span></div>
+      <div class="tasks" id="l1"></div>
+    </div>
+    <div class="col" id="col-2" ondragover="ev(event)" ondrop="drop(event,'Done')" ondragleave="lv(event)">
+      <div class="col-head"><div class="col-title"><span class="dot" style="background:var(--green);box-shadow:0 0 6px var(--green)"></span>Done</div><span class="col-badge" id="b2">0</span></div>
+      <div class="tasks" id="l2"></div>
+    </div>
+  </div>
+</main>
+<div class="overlay" id="modal">
+  <div class="modal">
+    <h3><i class="fas fa-plus-circle" style="color:var(--blue);margin-right:8px"></i>Add New Task</h3>
+    <div class="mf">
+      <div><label>Title *</label><input type="text" id="mTitle" placeholder="Describe the task..."></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label>Priority</label><select id="mPri"><option value="High">🔴 High</option><option value="Medium" selected>🟡 Medium</option><option value="Low">🟢 Low</option></select></div>
+        <div><label>Category</label><select id="mCat"><option value="Network">Network</option><option value="Dev" selected>Dev</option><option value="Security">Security</option><option value="Admin">Admin</option><option value="Design">Design</option></select></div>
+      </div>
+      <div><label>Column</label><select id="mStatus"><option value="To Do">To Do</option><option value="In Progress">In Progress</option><option value="Done">Done</option></select></div>
+      <div class="ma"><button class="btn-c" onclick="closeModal()">Cancel</button><button class="btn-s" onclick="addTask()"><i class="fas fa-plus"></i> Add</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"><i class="fas fa-check-circle" style="color:var(--green)"></i><span id="toastMsg">Done!</span></div>
+<script>
+const DEFAULTS=[
+  {id:1,title:'Configure OSPF on core routers',status:'To Do',priority:'High',category:'Network',date:'2026-04-05'},
+  {id:2,title:'Update React component library',status:'In Progress',priority:'Medium',category:'Dev',date:'2026-04-04'},
+  {id:3,title:'Submit Q1 project report',status:'Done',priority:'Low',category:'Admin',date:'2026-04-03'},
+  {id:4,title:'Patch SSH vulnerability CVE-2024',status:'To Do',priority:'High',category:'Security',date:'2026-04-06'},
+  {id:5,title:'Design dashboard wireframes',status:'In Progress',priority:'Medium',category:'Design',date:'2026-04-05'},
+  {id:6,title:'Deploy portfolio to production',status:'Done',priority:'High',category:'Dev',date:'2026-04-02'},
+];
+let tasks,dragId;
+try{tasks=JSON.parse(localStorage.getItem('tf-tasks'))||[...DEFAULTS]}catch{tasks=[...DEFAULTS]}
+function save(){localStorage.setItem('tf-tasks',JSON.stringify(tasks))}
+const COLS=['To Do','In Progress','Done'];
+const LISTS=['l0','l1','l2'];
+const BADGES=['b0','b1','b2'];
+const SCOUNTS=['sc0','sc1','sc2'];
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function render(){
+  COLS.forEach((s,i)=>{
+    const f=tasks.filter(t=>t.status===s);
+    document.getElementById(BADGES[i]).textContent=f.length;
+    document.getElementById(SCOUNTS[i]).textContent=f.length;
+    const empties=['fa-clipboard-list','fa-spinner','fa-check-circle'];
+    const empLbls=['No tasks yet','None in progress','Nothing completed yet'];
+    document.getElementById(LISTS[i]).innerHTML=f.length
+      ?f.map(t=>`<div class="card" draggable="true" data-id="${t.id}" ondragstart="ds(event,${t.id})" ondragend="de(event)">
+          <div class="card-top"><div class="badges"><span class="pb p${t.priority[0].toLowerCase()}">${t.priority}</span><span class="cb">${t.category}</span></div><button class="del-btn" onclick="del(${t.id})"><i class="fas fa-times"></i></button></div>
+          <p class="card-title">${esc(t.title)}</p>
+          <div class="card-date"><i class="far fa-calendar"></i>${t.date}</div>
+        </div>`).join('')
+      :`<div class="empty"><i class="fas ${empties[i]}"></i>${empLbls[i]}<small>Drop here</small></div>`;
+  });
+  document.getElementById('totalCount').textContent=tasks.length;
+}
+function ds(e,id){dragId=id;e.target.classList.add('dragging');e.dataTransfer.effectAllowed='move'}
+function de(e){e.target.classList.remove('dragging')}
+function ev(e){e.preventDefault();e.currentTarget.classList.add('over')}
+function lv(e){e.currentTarget.classList.remove('over')}
+function drop(e,status){
+  e.currentTarget.classList.remove('over');
+  if(!dragId)return;
+  const t=tasks.find(x=>x.id==dragId);
+  if(t&&t.status!==status){t.status=status;save();render();toast('Moved to '+status)}
+  dragId=null;
+}
+function openModal(){
+  const qi=document.getElementById('quickInput').value.trim();
+  if(qi)document.getElementById('mTitle').value=qi;
+  document.getElementById('mPri').value=document.getElementById('quickPri').value;
+  document.getElementById('mCat').value=document.getElementById('quickCat').value;
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('mTitle').focus();
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function addTask(){
+  const title=document.getElementById('mTitle').value.trim();
+  if(!title){document.getElementById('mTitle').style.borderColor='var(--red)';return}
+  document.getElementById('mTitle').style.borderColor='';
+  tasks.push({id:Date.now(),title,priority:document.getElementById('mPri').value,category:document.getElementById('mCat').value,status:document.getElementById('mStatus').value,date:new Date().toISOString().slice(0,10)});
+  save();render();closeModal();
+  document.getElementById('mTitle').value='';document.getElementById('quickInput').value='';
+  toast('Task added!');
+}
+function del(id){tasks=tasks.filter(t=>t.id!==id);save();render();toast('Task removed')}
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
+document.getElementById('quickInput').addEventListener('keydown',e=>{if(e.key==='Enter')openModal()});
+render();
+</script>
+</body>
+</html>
